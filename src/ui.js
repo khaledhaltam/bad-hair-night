@@ -33,7 +33,7 @@ const S = {
     <div class="tt-left"><h1 class="neon"><span class="sr">BAD HAIR NIGHT</span>${['BAD HAIR', 'NIGHT'].map((w, j) => `<span aria-hidden="true" class="neon-w">${[...w].map((ch, i) => ch === ' ' ? '<b></b>' : `<i class="n${j}${i}" data-c="${ch}">${ch}</i>`).join('')}</span>`).join('')}</h1>
     <nav class="tt-board" aria-label="${tr('Main menu')}">${row('host', 'PLAY WITH FRIENDS', tr('2 to 4'), true)}${row('solo', 'PLAY ALONE', tr('no witnesses'))}
       <form class="tt-row tt-join" data-form="join">${letters(tr('JOIN'))}<input data-in="code" name="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${tr('CODE')}" aria-label="${tr('Room code, five letters')}" value="${esc(u.code)}"><button type="submit" class="tt-go" data-do="joincode">${tr('GO')}</button></form>
-      ${row('settings', 'SETTINGS', '')}${row('help', 'HELP', T('{a} of {b} rules', { a: save.get('seen', []).length, b: KINDS.length }))}${d.desktop ? row('quit', 'QUIT', '') : ''}</nav></div>
+      ${row('settings', 'SETTINGS', '')}${row('help', 'HELP', T('{a} of {b} rules', { a: save.get('seen', []).length, b: KINDS.length }))}${d.desktop ? row('quit', 'QUIT', '') : ''}</nav>${d.legal ? `<a class="tt-law" href="https://koproductions.de/${getLang() === 'de' ? 'impressum' : 'legal'}/" target="_blank" rel="noopener">${tr('Legal notice and privacy')}</a>` : ''}</div>
     <div class="tt-lang seg" role="radiogroup" aria-label="${tr('Language')}">${LANG.map(([v, t]) => `<button type="button" role="radio" lang="${v}" aria-checked="${getLang() === v}" data-do="pick" data-k="lang" data-v="${v}">${t}</button>`).join('')}</div>
     <button type="button" class="tt-tag" data-do="rename">${stylist(d.look)}<span><small>${tr('Tonight on duty')}</small><b>${esc(d.name && save.get('name', '') ? d.name : tr('Write your name'))}</b></span></button>${snd('tt-snd', u)}<p class="tt-hint">${u.pad ? T('{k} choose', { k: key('fire', 1).replace('RT', 'A') }) : dev.touch ? navigator.standalone === false ? tr('Full screen: Share, then Add to Home Screen') : '' : tr('Arrow keys and Enter, or the mouse')}<span>${esc(d.version || '')}</span></p></div>` },
 
@@ -118,7 +118,7 @@ export function makeUI({ on = () => { } } = {}) {
   // what the player does on a screen and nobody else needs to know
   const u = { code: '', name: '', look: 0, tab: 'book', page: 'job', copied: false, sure: false, talk: {}, vol: {}, muted: {}, pad: false, get players() { return hud.players }, get me() { return hud.me }, get clock() { return hud.clock } }
   const look = () => { setLang(save.settings.lang); document.documentElement.lang = getLang(); document.getElementById('view')?.setAttribute('aria-label', tr('The salon')); document.documentElement.classList.toggle('bigtext', !!save.settings.bigText); hudRoot.classList.toggle('chelp', !!save.settings.colorHelp) }
-  const focusables = () => [...root.querySelectorAll('button,input')].filter(e => !e.disabled && e.offsetParent !== null)
+  const focusables = () => [...root.querySelectorAll('button,input,a[href]')].filter(e => !e.disabled && e.offsetParent !== null)
   function draw(fresh) {
     const h = S[cur] ? S[cur](data, u) : ''; if (fresh) root.innerHTML = h; else { tpl.innerHTML = `<div>${h}</div>`; const b = tpl.content.firstChild; b.id = 'ui'; b.className = root.className; for (const { name, value } of root.attributes) b.setAttribute(name, value); morph(root, b) }
     // a text field with the focus opens the keyboard of an iPhone over half the screen, so there the finger decides

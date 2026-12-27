@@ -18,7 +18,9 @@ const link = code => (/^https?:$/.test(location.protocol) && !/^(localhost|127\.
 
 // ---------- screens ----------
 function mode(m) { G.mode = m; document.body.dataset.mode = m; if (m !== 'play') { input?.clear(); input?.unlock(); stopHold() } }
-function title() { s.leave(); G.solo = false; G.match = null; G.pending = null; mode('title'); view.stop(); view.title(0); ui.show('title', { ...me(), desktop: !!window.deadends?.quit, version: VERSION }); audio.scene?.('title') }
+// the link to the legal notice names Khaled, so it stands only on the page he runs (and on the own computer, for the tests)
+const LEGAL = /(^|\.)koproductions\.de$|^127\.0\.0\.1$/.test(location.hostname)
+function title() { s.leave(); G.solo = false; G.match = null; G.pending = null; mode('title'); view.stop(); view.title(0); ui.show('title', { ...me(), desktop: !!window.deadends?.quit, legal: LEGAL, version: VERSION }); audio.scene?.('title') }
 function room() { mode('room'); view.stop(); view.title(0); drawRoom(); audio.scene?.('title') }
 function drawRoom() { const l = s.lobby; if (l) ui.show('room', { ...l, me: s.id, isHost: s.isHost, solo: G.solo, link: l.code ? link(l.code) : '', ...(s.isHost ? progress() : {}) }) }
 function play() { mode('play'); s.pause?.(false); ui.show('play', {}); input.lock(); if (dev.touch) navigator.wakeLock?.request('screen').catch(() => { }) }     // who reads the card touches nothing for a while, the screen stays on

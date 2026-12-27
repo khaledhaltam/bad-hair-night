@@ -91,6 +91,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 1rem;
 .snd .icon { width: 1.6rem; height: 1.6rem; flex: none } .snd.off .icon { color: var(--red) } .snd.btn.quiet.off .icon { color: var(--mustard) } .paper .snd.btn.quiet.off .icon { color: var(--red) } .snd .kc { background: var(--ink); color: var(--cream); border-color: #7c6a5e } .ps-list .snd .kc { margin-left: auto }
 .tt-snd { position: absolute; left: 19rem; bottom: 1rem; display: flex; align-items: center; gap: .6rem; height: 3.5rem; padding: 0 .9rem; background: var(--cream); color: var(--ink); box-shadow: var(--drop); font: 700 calc(1.3rem * var(--tx))/1 var(--num); white-space: nowrap; transition: translate .12s } .tt-snd:hover { translate: 0 -.15rem }
 .st h3.st-snd { display: flex; align-items: flex-end; justify-content: space-between } .st-snd .snd { display: flex; align-items: center; gap: .5rem; height: 1.75rem; color: var(--ink); font: 700 calc(1.2rem * var(--tx))/1 var(--num) } .st-snd .snd:hover span { text-decoration: underline } .st-snd .icon { width: 1.4rem; height: 1.4rem }
+.tt-law { display: inline-block; margin-top: .5rem; padding: .35rem .2rem; font-size: 1rem; color: #cfd8d2; text-decoration: underline; text-underline-offset: .2em } .tt-law:hover, .keys .tt-law:focus { color: #ffd37a }
 .tt-hint { position: absolute; left: var(--l); bottom: 1.7rem; display: flex; gap: 1.6rem; align-items: center; font-size: 1rem; color: #cfd8d2 }
 
 /* ---------- name and look ---------- */
