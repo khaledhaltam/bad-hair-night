@@ -87,17 +87,15 @@ const slab = (side, layer) => {
 const HTML = `
 <div class="hs" aria-hidden="true">${['l', 'r', 't', 'b'].map(s => `<div class="hs-${s}">${[0, 1, 2].map(l => slab(s, l)).join('')}</div>`).join('')}</div>
 <div class="h-frame">
-  <div class="h-clock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#f4e8cf" stroke="#231a17" stroke-width="6"/><path d="M50 10v9M50 81v9M10 50h9M81 50h9" stroke="#231a17" stroke-width="5"/><path data-r="h" d="M50 54V28" stroke="#231a17" stroke-width="8" stroke-linecap="round"/><path data-r="m" d="M50 57V17" stroke="#9c2a22" stroke-width="4.500" stroke-linecap="round"/></svg><b data-r="time"></b><span data-r="night"></span></div>
-  <div class="h-top"><div class="h-now"><ol class="h-steps" data-r="steps" hidden></ol><p class="h-goal" data-r="goal" role="status"></p></div><div class="h-noise" data-r="noise" hidden><span data-r="noiseT"></span><i class="h-teeth"><i data-r="noiseB"></i></i></div><div class="h-notes" data-r="notes" aria-live="polite"></div></div>
-  <div class="h-money"><p class="h-tips"><span data-r="tipsT"></span><b data-r="tips"></b></p><div class="h-combs" data-r="combs"></div><p class="h-snd" data-r="snd" hidden></p></div>
+  <div class="h-top"><div class="h-now"><ol class="h-steps" data-r="steps" hidden></ol><p class="h-goal" data-r="goal" role="status"></p></div><div class="h-noise" data-r="noise" hidden><span data-r="noiseT"></span><i class="h-teeth"><i data-r="noiseB"></i></i></div><div class="h-notes" data-r="notes" aria-live="polite"></div><div class="h-toast" data-r="toast" role="status"></div></div>
+  <div class="h-money"><p class="h-clock"><b data-r="time"></b></p><p class="h-tips"><span data-r="tipsT"></span><b data-r="tips"></b></p><div class="h-combs" data-r="combs"></div><p class="h-snd" data-r="snd" hidden></p></div>
   <div class="h-tickets" data-r="tickets"></div>
   <div class="h-aim" data-r="aim"><svg class="h-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle data-r="ring" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="0 100"/></svg><i class="h-dot"></i><p data-r="aimT"></p><p class="h-aim2" data-r="aim2"></p><p class="h-aim3" data-r="aim3"></p></div>
   <div class="h-bubs" data-r="bubs"></div>
   <div class="h-wish" data-r="wish" hidden><h3 data-r="wishT"></h3><canvas data-r="wishC" width="640" height="400"></canvas><p data-r="wishN"></p><i class="h-parts"><i data-r="wishB"></i></i></div>
-  <div class="h-toast" data-r="toast" role="status"></div>
   <div class="h-friends" data-r="friends"></div>
   <div class="h-words" data-r="words" hidden>${WORDS.map((_, i) => `<span><b>${i + 1}</b><i></i></span>`).join('')}</div>
-  <div class="h-tool"><div class="h-dyes" data-r="dyes" hidden>${COLORS.slice(1).map(k => `<span class="dye dye-${k.id}"><i></i><b></b></span>`).join('')}</div><div class="h-hold"><span class="h-toolI" data-r="toolI"></span><b data-r="toolN"></b></div><div class="h-keys" data-r="keys"></div></div>
+  <div class="h-tool"><div class="h-dyes" data-r="dyes" hidden>${COLORS.slice(1).map(k => `<span class="dye dye-${k.id}"><i></i><b></b></span>`).join('')}</div><div class="h-hold" data-r="holdT"><span class="h-toolI" data-r="toolI"></span><b data-r="toolN"></b></div><div class="h-keys" data-r="keys"></div></div>
   <div class="h-down" data-r="down" hidden><h2 data-r="downH"></h2><p data-r="downC"></p><p class="h-help" data-r="downW"></p><i class="h-bar"><i data-r="downB"></i></i></div>
   <div class="h-card" data-r="card" hidden role="status"></div>
   <div class="h-pings" data-r="pings" aria-hidden="true"><div class="h-go" data-r="go" hidden><b data-r="goT"></b>${icon('arrow')}</div></div>
@@ -106,7 +104,7 @@ const HTML = `
 
 export function makeHud(root, { save, sound = () => { } }) {
   root.innerHTML = HTML; const R = {}; for (const e of root.querySelectorAll('[data-r]')) R[e.dataset.r] = e
-  let st = null, me = null, my = '', pad = false, told = new Set(save.get('told', [])), queue = [], card = null, notes = [], pings = [], talk = {}, says = {}, bubs = [], bubT = 0, tickets = new Map(), numbers = new Map(), match = null, toastT = 0, listOn = false, dists = {}, lastStrikes = 0, padWas = false, learned = save.get('learned', 0), happy = new Set(save.get('done', [])), jobTold = false, wishKey = ''
+  let st = null, me = null, my = '', pad = false, told = new Set(save.get('told', [])), queue = [], card = null, notes = [], pings = [], talk = {}, says = {}, bubs = [], bubT = 0, tickets = new Map(), numbers = new Map(), match = null, toastT = 0, listOn = false, dists = {}, lastStrikes = 0, padWas = false, learned = save.get('learned', 0), happy = new Set(save.get('done', [])), jobTold = false, wishKey = '', focus = null, toolWas = '', toolT = 0
   const now = () => performance.now() / 1000
   const txt = (e, v) => { if (e.$t !== v) { e.$t = v; e.textContent = v } }, html = (e, v) => { if (e.$h !== v) { e.$h = v; e.innerHTML = v } }, css = (e, k, v) => { const c = e.$c ||= {}; if (c[k] !== v) { c[k] = v; e.style.setProperty(k, v) } }
   const cls = (e, k, on) => { const c = e.$k ||= {}; on = !!on; if (c[k] !== on) { c[k] = on; e.classList.toggle(k, on) } }, hide = (e, on) => { on = !!on; if (e.$d !== on) { e.$d = on; e.hidden = on } }
@@ -120,6 +118,8 @@ export function makeHud(root, { save, sound = () => { } }) {
   // the words that are written once and not every frame. Tickets come back by themselves in the next frame
   function fixed() { txt(R.tipsT, tr('Tips')); [...R.words.children].forEach((e, i) => { e.lastChild.textContent = tr(WORDS[i]) }); [...R.dyes.children].forEach((e, i) => { e.lastChild.textContent = tr(COLORS[i + 1].name) }); tickets.forEach(t => t.el.remove()); tickets.clear(); wishKey = ''; if (card) R.card.innerHTML = cardHtml(card.k) }
   fixed(); onLang(fixed)
+  // the picture of the wish hangs right under the tickets, so everything about the customers is one column
+  new ResizeObserver(() => css(R.wish, '--below', R.tickets.offsetTop + R.tickets.offsetHeight + 'px')).observe(R.tickets)
   function note(h, kind = '', secs = 2.6) {
     const el = document.createElement('p'); el.className = 'h-note ' + kind; el.innerHTML = h; R.notes.append(el); notes.push({ el, t: now() + secs }); if (notes.length > 2) notes.shift().el.remove() }
   function toast(text, secs = 2.2) { txt(R.toast, say(String(text))); hide(R.toast, false); again(R.toast, 'pop'); toastT = now() + secs }
@@ -132,8 +132,8 @@ export function makeHud(root, { save, sound = () => { } }) {
     if (!card && queue.length) { const k = queue.shift(); card = { k, end: t + 6 }; cls(R.card, 'job', false); R.card.innerHTML = cardHtml(k); hide(R.card, false); again(R.card, 'slide'); sound('paper') }
     if (card && t > card.end) closeCard()
   }
-  const cardHtml = k => { if (k === 'job') return jobCard(Object.keys(st.players).length > 1); const m = MONSTERS[k]; return `<div class="h-cardF">${face(k)}</div><span class="h-cardN">${tr('New customer')}</span><h2>${esc(tr(m.name))}</h2><p class="h-cardR">${esc(tr(m.rule))}</p><p>${esc(say(m.long))}</p><footer>${key('read', pad)}<span>${tr('Got it')}</span><i class="h-bar"><i></i></i></footer>` }
-  const jobCard = team => `<h2>${tr('Your job tonight')}</h2><ol><li>${icon('eye')}<b>${tr('See the card')}</b><span>${tr(team ? 'Nobody understands the customers. One of you reads the translation in the back room.' : 'Nobody understands the customers. The translation hangs in the back room. Read it once.')}</span></li><li>${icon('scissors')}<b>${tr('Cut the same')}</b><span>${tr(team ? 'The other one cuts. Shout what you see on the card: left, right, shorter.' : 'Go to the chair and cut until the hair looks like the card.')}</span></li><li>${key('use', pad)}<b>${tr('Finish')}</b><span>${T('Hold {key} at the customer. Flash, photo, money.', { key: keyName('use', pad) })}</span></li></ol><footer>${key('read', pad)}<span>${tr('Got it')}</span><i class="h-bar"><i></i></i></footer>`
+  const cardHtml = k => { if (k === 'job') return jobCard(Object.keys(st.players).length > 1); const m = MONSTERS[k]; return `<div class="h-cardF">${face(k)}</div><span class="h-cardN">${tr('New customer')}</span><h2>${esc(tr(m.name))}</h2><p class="h-cardR">${esc(tr(m.rule))}</p><p>${esc(say(m.long))}</p><footer>${key('read', pad)}<span>${tr('Got it')}</span><span class="h-again">${key('list', pad)} ${tr('rules')}</span><i class="h-bar"><i></i></i></footer>` }
+  const jobCard = team => `<h2>${tr('Your job tonight')}</h2><ol><li>${icon('eye')}<b>${tr('See the card')}</b><span>${tr(team ? 'One of you reads it in the back room.' : 'It hangs in the back room.')}</span></li><li>${icon('scissors')}<b>${tr('Cut the same')}</b><span>${tr(team ? 'The other one cuts. Shout what you see.' : 'Cut until the hair looks like the card.')}</span></li><li>${key('use', pad)}<b>${tr('Finish')}</b><span>${T('Hold {key} at the customer.', { key: keyName('use', pad) })}</span></li></ol><footer>${key('read', pad)}<span>${tr('Got it')}</span><i class="h-bar"><i></i></i></footer>`
   R.card.addEventListener('pointerdown', e => { if (e.target.closest('footer')) { e.preventDefault(); closeCard() } })      // only a finger gets here, for the mouse the HUD is glass
   function closeCard() { if (!card) return false; card = null; hide(R.card, true); return true }
 
@@ -145,7 +145,8 @@ export function makeHud(root, { save, sound = () => { } }) {
       const q = s => el.querySelector(s); tickets.set(g.id, k = { el, face: q('.h-tkF'), rule: q('p'), verdict: q('.h-tkV'), chair: q('.h-tkC'), pat: q('.h-pat i'), stamp: q('.h-tkS'), end: 0 }) }
     k.seen = t; if (k.end) return; if (g.st === 'out') return stampTicket(g.id, tr('Strike'), false); const m = MONSTERS[g.kind], left = g.left / (g.patience || 1), hot = g.mood > .55 || /^(live|rage|grow|offended)$/.test(g.act) || g.st === 'loose', s = tr(stampOf(g))
     html(k.face, face(g.kind, hot)); txt(k.chair, g.st === 'loose' ? '!' : g.chair || ''); txt(k.rule, g.st === 'in' ? T('Walks to chair {k}.', { k: g.chair }) : g.st === 'loose' && g.kind === 'doll' ? T('Look at her and press {key}.', { key: keyName('use', pad) }) : g.kind === 'death' ? T('{n} seconds. One hair.', { n: Math.max(0, Math.ceil(g.left)) }) : tr(m.rule))
-    const v = g.kind === 'death' || g.known === undefined ? null : g.known ? VERDICT[g.now] || VERDICT.strike : ['Card not seen yet', 0]; txt(k.verdict, v ? tr(v[0]) : ''); hide(k.verdict, !v); cls(k.verdict, 'mid', v?.[1] === 1); cls(k.verdict, 'top', v?.[1] === 2)
+    const v = g.kind === 'death' || g.known === undefined ? null : g.known ? VERDICT[g.now] || VERDICT.strike : ['Card not seen yet', 0]; const mine = focus?.id === g.id, pic = st.solo && save.settings.guide !== 'off'; hide(k.rule, !(mine || g.st === 'loose' || g.kind === 'death')); txt(k.verdict, v ? tr(v[0]) : ''); hide(k.verdict, !v || v[1] < 1 && (pic || !mine) || v[1] > 1 && mine && !R.wish.hidden);      // "not ready" is no news alone, the picture under the ticket counts the right parts
+    cls(k.verdict, 'mid', v?.[1] === 1); cls(k.verdict, 'top', v?.[1] === 2)
     css(k.pat, 'width', Math.ceil(clamp(left) * 10) * 10 + '%'); cls(k.el, 'low', left < .3); cls(k.el, 'hot', hot); cls(k.el, 'warm', !hot && g.mood > .25); txt(k.stamp, s); hide(k.stamp, !s); cls(k.el, 'act', s) }
   function stampTicket(id, word, good) { const k = tickets.get(id); if (!k) return; k.end = now() + 2.4; txt(k.stamp, word); hide(k.stamp, false); cls(k.el, 'act', false); k.el.classList.add('done', good ? 'good' : 'bad'); again(k.stamp, 'hit') }
 
@@ -165,25 +166,30 @@ export function makeHud(root, { save, sound = () => { } }) {
   // the arrow to the next place. It goes away as soon as the player is there. Beside an open card it moves down, so it covers no picture
   function arrow(aim, full) {
     const g = save.settings.guide === 'off' ? null : place(st, my, full), reads = aim?.type === 'card' && !st.hot, there = g && (g.kind === 'guest' ? g.d < g.near : g.kind === 'friend' ? g.d < 1.9 : aim?.type === g.kind && (g.kind !== 'tool' || aim.id === g.need)); const no = !g || there || listOn || card?.k === 'job'; hide(R.go, no); if (no) return
-    const q = spot(g, st.solo ? -.13 : -.4, card && innerHeight > 520 ? -.35 : dev.touch && R.wish.offsetHeight ? 1 - 2 * Math.min(.62, (R.wish.offsetTop + R.wish.offsetHeight + 14) / root.clientHeight) : dev.touch ? -.1 : card || reads ? -.35 : null);      // with fingers the wish picture hangs at the top right, the arrow goes under it and stays above the buttons
+    const q = spot(g, st.solo ? -.13 : -.4, card && innerHeight > 520 ? -.35 : dev.touch && R.wish.offsetHeight ? 1 - 2 * Math.min(.62, (R.wish.offsetTop + R.wish.offsetHeight + 14) / root.clientHeight) : dev.touch ? -.1 : reads ? -.35 : null);      // with fingers the wish picture hangs at the top right, the arrow goes under it and stays above the buttons
+    // on the left it stands under the column, never on it. With fingers the stick is down there
+    if (!dev.touch && q.side && q.x < 0) { const o = root.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), low = Math.max(0, ...[R.tickets, R.wish, R.card].filter(e => !e.hidden).map(e => e.getBoundingClientRect()).filter(b => b.height).map(b => b.bottom - o.top)); q.at = `translate(${q.px.toFixed(1)}px,${Math.max(q.py, low + 2.2 * rem).toFixed(1)}px)` }
     // on its way to somebody else the label can land on the words at the crosshair (they end 8.4rem below the middle). Then it goes under them
     if (!q.side && aim?.text && !reads) { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), w = root.clientWidth, mid = root.clientHeight / 2, m = /,([-\d.]+)px/.exec(q.at), y = +m[1]; if (Math.abs(q.x) * w / 2 < 20 * rem && y > mid + 1.6 * rem && y < mid + 12.8 * rem) q.at = q.at.replace(m[0], `,${(mid + 12.8 * rem).toFixed(1)}px`) } txt(R.goT, g.kind === 'friend' ? g.label : tr(g.label)); cls(R.go, 'out', q.side); cls(R.go, 'left', q.side && q.x < 0); cls(R.go, 'hot', st.hot); if (R.go.$at !== q.at) R.go.style.transform = R.go.$at = q.at }
   // alone: what the player saw on the card stays on the screen, with a count of what is right. It belongs to the customer the player looks at or stands beside, else to the next one
-  function wish(aim, x) {
-    const on = save.settings.guide !== 'off' && st.solo && me && !me.down && !inBack(me), l = on ? st.guests.filter(g => g.st !== 'out') : [], far = g => Math.hypot(CHAIRS[g.chair].x - me.x, CHAIRS[g.chair].z - me.z)
-    const beside = l.filter(g => g.st === 'sit' && far(g) < 2.2).sort((a, b) => far(a) - far(b))[0], g = l.find(g => (aim?.type === 'hair' || aim?.type === 'guest') && g.id === aim.id) || beside || l.find(g => g.id === st.who && g.known) || l.find(g => g.known), pic = g?.known && x.card?.(g)
+  function pick(aim) {
+    const l = me && !me.down ? st.guests.filter(g => g.st !== 'out') : [], far = g => Math.hypot(CHAIRS[g.chair].x - me.x, CHAIRS[g.chair].z - me.z), beside = l.filter(g => g.st === 'sit' && far(g) < 2.2).sort((a, b) => far(a) - far(b))[0]
+    return l.find(g => (aim?.type === 'hair' || aim?.type === 'guest') && g.id === aim.id) || beside || l.find(g => g.id === st.who && g.known) || l.find(g => g.known) || null }
+  function wish(x) {
+    const on = save.settings.guide !== 'off' && st.solo && me && !me.down && !inBack(me), g = on ? focus : null, pic = g?.known && x.card?.(g)
     hide(R.wish, !g); if (!g) return; cls(R.wish, 'none', !g.known); hide(R.wishB.parentNode, !g.known || g.kind === 'death')
     if (!g.known) { txt(R.wishT, T('What does {g} want?', { g: MONSTERS[g.kind].name })); txt(R.wishN, tr('You have not seen this card yet. It hangs in the back room.')); return }
     const k = g.id + '|' + g.style + '|' + g.slot; if (k !== wishKey && pic) { wishKey = k; const c = R.wishC.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(pic, 0, 0, 640, 400) }
-    const n = g.kind === 'death' ? 0 : rightParts(g.hair, g.style), all = SLOTS.length; txt(R.wishT, T('{g} wants this', { g: MONSTERS[g.kind].name })); txt(R.wishN, g.kind === 'death' ? g.score >= 1 ? tr('Done. Leave the other two alone') : T('Cut only the red hair: {s}', { s: SLOTS[g.slot]?.name }) :      // the picture shows his face, the player stands behind him
-      T('{n} of {m} parts are right', { n, m: all })); css(R.wishB, 'width', (n / all * 100).toFixed(1) + '%') }
+    const all = SLOTS.length, ready = g.kind !== 'death' && g.now === 'adores', n = g.kind === 'death' ? 0 : ready ? all : rightParts(g.hair, g.style);      // ready before every part is right: then the count must not say the opposite
+    txt(R.wishT, T('{g} wants this', { g: MONSTERS[g.kind].name })); txt(R.wishN, g.kind === 'death' ? g.score >= 1 ? tr('Done. Leave the other two alone') : T('Cut only the red hair: {s}', { s: SLOTS[g.slot]?.name }) :      // the picture shows his face, the player stands behind him
+      ready ? tr(VERDICT.adores[0]) : T('{n} of {m} parts are right', { n, m: all })); css(R.wishB, 'width', (n / all * 100).toFixed(1) + '%') }
 
   // ---------- what a customer says when he sits down, in his own language. The words mean something only on the note in the back room ----------
   function bubble(e) { const w = wishOf({ id: e.g, kind: e.kind }); if (!w || bubs.some(b => b.g === e.g)) return; const el = document.createElement('p'); el.className = 'h-bub'; el.textContent = w[0]; el.hidden = true; R.bubs.append(el); bubs.push({ el, g: e.g, left: 5.5, end: now() + 14 }) }
   // it waits a moment for a player who looks somewhere else, but not for ever. Once the card was read it is gone, so it never covers the hair while you cut
   function moveBubs(t) { const dt = Math.min(.2, t - (bubT || t)); bubT = t; bubs = bubs.filter(b => { const g = st.guests.find(g => g.id === b.g && g.st === 'sit'); if (!g || g.known || t > b.end || b.left <= 0) { b.el.remove(); return false }
     const q = me && spot({ x: g.x, y: SEAT_HEAD + .42, z: g.z }), off = !q || !(root.clientWidth > 0) || q.side || me.down || inBack(me) || card?.k === 'job' || listOn; hide(b.el, off); if (off) return true; b.left -= dt
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), half = b.el.offsetWidth / 2, w = root.clientWidth, by = Math.max(q.py, 9 * rem + b.el.offsetHeight), tk = R.tickets.getBoundingClientRect(), o = root.getBoundingClientRect(), free = tk.width && by - b.el.offsetHeight < tk.bottom - o.top + rem ? tk.right - o.left : 0; b.el.style.transform = `translate(${clamp(q.px, free + half + rem, w - half - rem).toFixed(1)}px,${by.toFixed(1)}px) translate(-50%,-100%)`; return true }) }
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), half = b.el.offsetWidth / 2, w = root.clientWidth, by = Math.max(q.py, 9 * rem + b.el.offsetHeight), tk = (R.wish.hidden ? R.tickets : R.wish).getBoundingClientRect(), o = root.getBoundingClientRect(), free = tk.width && by - b.el.offsetHeight < tk.bottom - o.top + rem ? tk.right - o.left : 0; b.el.style.transform = `translate(${clamp(q.px, free + half + rem, w - half - rem).toFixed(1)}px,${by.toFixed(1)}px) translate(-50%,-100%)`; return true }) }
 
   // ---------- friends: who talks, who is down ----------
   function friends(t) {
@@ -207,13 +213,13 @@ export function makeHud(root, { save, sound = () => { } }) {
   function frame(state, id, aim, x = {}) {
     if (!state) return; const t = now(); st = state; my = id; me = state.players?.[id]; pad = !!x.pad; dev.tool = me?.tool; if (match !== st.match) { match = st.match; reset(); told = new Set(save.get('told', [])); learned = save.get('learned', 0); happy = new Set(save.get('done', [])); wishKey = ''; if (save.settings.guide !== 'off' && (!learned || learned < 3 && !jobTold)) { jobTold = true; queue.unshift('job') } }
     const full = learning()
-    txt(R.time, clockText(st.clock)); const m = clamp(st.clock) * 480; css(R.h, 'transform', `rotate(${(300 + m / 2).toFixed(0)}deg)`); css(R.m, 'transform', `rotate(${(m * 6 % 360).toFixed(0)}deg)`); txt(R.night, tr(nightOf(st.night).name))
+    txt(R.time, clockText(st.clock)); focus = pick(aim) || st.guests.find(g => g.id === st.who && g.st !== 'out') || null
     const goal = esc(say(line(st, id))).replace(/\b(press|hold|drück|halte) E\b/i, (_, w) => w + ' ' + key('use', pad)).replace(/\b(press|drück) R\b/i, (_, w) => w + ' ' + key('color', pad)); if (R.goal.$h !== goal && st.goal) { html(R.goal, goal); again(R.goal, 'flip') } hide(R.goal, !st.goal); cls(R.goal, 'hot', st.hot)
     const step = full && !me?.down ? st.step | 0 : 0; hide(R.steps, !step); if (step) html(R.steps, ['See the card', 'Cut the same', 'Finish'].map((w, i) => `<li class="${i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''}">${i + 1 < step ? icon('check') : `<b>${i + 1}</b>`}<span>${tr(w)}</span></li>`).join(''))
     txt(R.tips, String(st.tips | 0)); html(R.combs, Array.from({ length: clamp(st.maxStrikes | 0, 0, 9) }, (_, i) => comb(i < st.strikes)).join('')); if (st.strikes > lastStrikes) again(R.combs, 'shake'); lastStrikes = st.strikes
     for (const g of st.guests) { if (g.st === 'sit') askCard(g.kind); if (g.st !== 'out' || tickets.has(g.id)) ticket(g, t) }
     for (const [gid, k] of tickets) if (k.end ? t > k.end : k.seen !== t) { k.el.remove(); tickets.delete(gid) }
-    cards(t)
+    cards(t); cls(root, 'brief', card?.k === 'job'); cls(root, 'carded', card && card.k !== 'job')       // the job card stands alone, a rule card takes the place of the column
     // the noise meter belongs to Sheila
     const sh = st.guests.find(g => g.kind === 'banshee' && g.st === 'sit'), n = clamp(Math.max(sh?.mood || 0, sh?.act === 'cue' || sh?.act === 'live' ? 1 : 0)); hide(R.noise, !sh); if (sh) { txt(R.noiseT, tr(n > .7 ? 'Quiet!' : n > .35 ? 'Sheila hears something' : 'Sheila sleeps')); css(R.noiseB, 'width', Math.round(n * 20) * 5 + '%'); cls(R.noise, 'mid', n > .35 && n <= .7); cls(R.noise, 'high', n > .7) }
     // stone creeps in from the edges
@@ -223,16 +229,17 @@ export function makeHud(root, { save, sound = () => { } }) {
     cls(R.aim, 'on', a); cls(R.aim, 'low', a === 'card' || a === 'poster'); cls(R.aim, 'hair', a === 'hair'); cls(R.aim, 'gone', me?.down); css(R.ring, 'stroke-dasharray', Math.round(hold * 100) + ' 100'); cls(R.aim, 'holding', hold > 0)
     const free = x.free && !me?.down, k = a === 'hair' ? /^(No hair left|Full length|Already|Wet)/.test(aim.text) ? '' : key('fire', pad) : a === 'mirror' ? (aim.left === false ? '' : key('other', pad)) + (aim.right === false ? '' : dev.touch && !pad ? `<kbd class="kc">${icon('arrow')}</kbd>` : key('use', pad)) : a && a !== 'card' && !/^You hold/.test(aim.text) ? key('use', pad) : ''
     // new and alone, and the card was seen: the crosshair says if this part is right
-    const part = full && st.solo && a === 'hair' && sit && g.known && g.kind !== 'death' ? partOf(g.hair, g.style, aim.slot, me.tool, me.dye) : null, early = sit && g.now === 'strike', wait = full && early
-    html(R.aimT, free ? `${key('fire', pad)}<span>${tr('Click to look around')}</span>` : a === 'guest' && wait ? `<span>${esc(T('{g} is not ready yet', { g: MONSTERS[g.kind].name }))}</span>` : part?.ok ? `<span>${esc(big(tr(SLOTS[aim.slot].name)))}</span>` : a && aim.text ? k + `<span>${esc(tr(aim.text))}</span>` : '')
-    html(R.aim2, free || !part ? '' : `<em class="${part.ok ? 'ok' : 'no'}">${icon(part.ok ? 'check' : part.need === 'dye' && me.tool === 'dye' && /^Click/.test(part.text) ? 'dye' : 'cross')}<span>${esc(say(part.text)).replace(/^(Press|Drück) R\b/, (_, w) => w + ' ' + key('color', pad))}</span></em>`)
-    html(R.aim3, free || a !== 'hair' || !sit || wait ? '' : `${key('use', pad)}<span>${tr(hold > 0 ? 'Keep holding' : early ? 'Hold: finish, but it is not ready yet' : 'Hold: finish the haircut')}</span>`); cls(R.aim, 'two', part)
+    const ready = full && a === 'hair' && sit && g.now === 'adores', part = !ready && full && st.solo && a === 'hair' && sit && g.known && g.kind !== 'death' ? partOf(g.hair, g.style, aim.slot, me.tool, me.dye) : null, early = sit && g.now === 'strike', wait = full && early
+    html(R.aimT, free ? `${key('fire', pad)}<span>${tr('Click to look around')}</span>` : a === 'guest' && wait ? `<span>${esc(T('{g} is not ready yet', { g: MONSTERS[g.kind].name }))}</span>` : part || ready ? '' : a && aim.text ? k + `<span>${esc(tr(aim.text))}</span>` : '')
+    html(R.aim2, free || !part ? '' : `<em class="${part.ok ? 'ok' : 'no'}">${part.ok ? icon('check') : part.need !== me.tool || /^Press/.test(part.text) ? icon('cross') : key('fire', pad)}<span>${esc(say(part.text)).replace(/^(Press|Drück) R\b/, (_, w) => w + ' ' + key('color', pad))}</span></em>`)
+    html(R.aim3, free || a !== 'hair' || !sit || wait || !(hold > 0) && part && g.id === st.who && /\bhold E\b/i.test(line(st, id)) ? '' : `${key('use', pad)}<span>${tr(hold > 0 ? 'Keep holding' : early ? 'Hold: finish, but it is not ready yet' : 'Hold: finish the haircut')}</span>`); cls(R.aim, 'two', part); cls(R.aim, 'ready', ready)
     if (toastT && t > toastT) { toastT = 0; hide(R.toast, true) }
     // tool in the hand, colours only with the dye gun
-    const tool = TOOLS[me?.tool] ? me.tool : 'scissors'; html(R.toolI, icon(tool)); txt(R.toolN, tr(TOOLS[tool].name)); hide(R.dyes, tool !== 'dye'); if (tool === 'dye') { const w = st.guests.find(g => g.id === st.who && g.known), want = st.solo && save.settings.guide !== 'off' && w ? paintFor(w.hair, w.style, me.dye) : 0; [...R.dyes.children].forEach((e, i) => { cls(e, 'on', i + 1 === me.dye); cls(e, 'want', i + 1 === want && want !== me.dye) }) }
+    const tool = TOOLS[me?.tool] ? me.tool : 'scissors'; html(R.toolI, icon(tool)); txt(R.toolN, tr(TOOLS[tool].name)); if (tool !== toolWas) { toolWas = tool; toolT = t + 3 } hide(R.holdT, t > toolT); hide(R.keys, tool !== 'dye');      // the hand shows the tool, the name only comes up after a change
+    hide(R.dyes, tool !== 'dye'); if (tool === 'dye') { const w = st.guests.find(g => g.id === st.who && g.known), want = st.solo && save.settings.guide !== 'off' && w ? paintFor(w.hair, w.style, me.dye) : 0; [...R.dyes.children].forEach((e, i) => { cls(e, 'on', i + 1 === me.dye); cls(e, 'want', i + 1 === want && want !== me.dye) }) }
     hide(R.snd, !save.settings.muted); if (save.settings.muted) html(R.snd, `${icon('soundoff')}<span>${tr('Sound off')}</span>${pad || dev.touch ? '' : key('sound')}`)      // on the pad every button has a job in the salon, there the break has the switch
-    html(R.keys, tool === 'dye' ? `${key('color', pad)}<span>${tr('next colour')}</span>` : `${key('list', pad)}<span>${tr('rules')}</span>`)
-    const many = Object.keys(st.players).length > 1; hide(R.words, !many || save.settings.voiceMode === 'open' && !pad || me?.down); friends(t); down(); movePings(t); moveBubs(t); arrow(aim, full); wish(aim, x)
+    if (tool === 'dye') html(R.keys, `${key('color', pad)}<span>${tr('next colour')}</span>`)
+    const many = Object.keys(st.players).length > 1; hide(R.words, !many || save.settings.voiceMode === 'open' && !pad || me?.down); friends(t); down(); movePings(t); moveBubs(t); wish(x); arrow(aim, full)
     notes = notes.filter(q => { if (t > q.t) q.el.remove(); return t <= q.t })
     if (pad && card) { const b = [...(navigator.getGamepads?.() || [])].some(q => q?.buttons?.[1]?.pressed); if (b && !padWas) closeCard(); padWas = b }
   }
