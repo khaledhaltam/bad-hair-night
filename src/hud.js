@@ -120,6 +120,8 @@ export function makeHud(root, { save, sound = () => { } }) {
   fixed(); onLang(fixed)
   // the picture of the wish hangs right under the tickets, so everything about the customers is one column
   new ResizeObserver(() => css(R.wish, '--below', R.tickets.offsetTop + R.tickets.offsetHeight + 'px')).observe(R.tickets)
+  // with fingers the wish picture hangs under time, tips and strikes, and on a phone the rule card hangs under the goal line. Both grow with their texts
+  { const money = root.querySelector('.h-money'), now = root.querySelector('.h-now'), low = (e, name, to) => new ResizeObserver(() => { const b = e.getBoundingClientRect(); if (b.height) css(to, name, Math.ceil(b.bottom - root.getBoundingClientRect().top) + 'px') }).observe(e); low(money, '--money', R.wish); low(now, '--goal', R.card) }
   function note(h, kind = '', secs = 2.6) {
     const el = document.createElement('p'); el.className = 'h-note ' + kind; el.innerHTML = h; R.notes.append(el); notes.push({ el, t: now() + secs }); if (notes.length > 2) notes.shift().el.remove() }
   function toast(text, secs = 2.2) { txt(R.toast, say(String(text))); hide(R.toast, false); again(R.toast, 'pop'); toastT = now() + secs }
@@ -170,7 +172,13 @@ export function makeHud(root, { save, sound = () => { } }) {
     // on the left it stands under the column, never on it. With fingers the stick is down there
     if (!dev.touch && q.side && q.x < 0) { const o = root.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), low = Math.max(0, ...[R.tickets, R.wish, R.card].filter(e => !e.hidden).map(e => e.getBoundingClientRect()).filter(b => b.height).map(b => b.bottom - o.top)); q.at = `translate(${q.px.toFixed(1)}px,${Math.max(q.py, low + 2.2 * rem).toFixed(1)}px)` }
     // on its way to somebody else the label can land on the words at the crosshair (they end 8.4rem below the middle). Then it goes under them
-    if (!q.side && aim?.text && !reads) { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), w = root.clientWidth, mid = root.clientHeight / 2, m = /,([-\d.]+)px/.exec(q.at), y = +m[1]; if (Math.abs(q.x) * w / 2 < 20 * rem && y > mid + 1.6 * rem && y < mid + 12.8 * rem) q.at = q.at.replace(m[0], `,${(mid + 12.8 * rem).toFixed(1)}px`) } txt(R.goT, g.kind === 'friend' ? g.label : tr(g.label)); cls(R.go, 'out', q.side); cls(R.go, 'left', q.side && q.x < 0); cls(R.go, 'hot', st.hot); if (R.go.$at !== q.at) R.go.style.transform = R.go.$at = q.at }
+    if (!q.side && aim?.text && !reads) { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), w = root.clientWidth, mid = root.clientHeight / 2, m = /,([-\d.]+)px/.exec(q.at), y = +m[1]; if (Math.abs(q.x) * w / 2 < 20 * rem && y > mid + 1.6 * rem && y < mid + 12.8 * rem) q.at = q.at.replace(m[0], `,${(mid + 12.8 * rem).toFixed(1)}px`) } txt(R.goT, g.kind === 'friend' ? g.label : tr(g.label))
+    // with fingers the customer can sit behind the wish picture. Then the label stands beside the picture, not on it. Behind the rule card it waits until the card is gone
+    // At the edge of the screen it stands under the picture, or left of it when the big button leaves no room
+    if (dev.touch) { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), wide = R.goT.offsetWidth, half = wide / 2 + 10, o = root.getBoundingClientRect(), m = /\(([-\d.]+)px,([-\d.]+)px/.exec(q.at), x = +m[1], y = +m[2], [l, r, up, low] = !q.side ? [x - half, x + half, y - 6 * rem, y + 4] : q.x < 0 ? [x, x + wide + 2 * rem, y - 1.2 * rem, y + 1.2 * rem] : [x - wide - 2 * rem, x, y - 1.2 * rem, y + 1.2 * rem]
+      const on = e => { const b = e.getBoundingClientRect(); return b.height && r > b.left - o.left && l < b.right - o.left && low > b.top - o.top && up < b.bottom - o.top ? b : null }, b = !card && on(R.wish)      // an open card hides the picture
+      if (card && on(R.card)) { hide(R.go, true); return } if (b) q.at = `translate(${(b.left - o.left - (q.side ? .5 * rem : half)).toFixed(1)}px,${m[2]}px)` }
+    cls(R.go, 'out', q.side); cls(R.go, 'left', q.side && q.x < 0); cls(R.go, 'hot', st.hot); if (R.go.$at !== q.at) R.go.style.transform = R.go.$at = q.at }
   // alone: what the player saw on the card stays on the screen, with a count of what is right. It belongs to the customer the player looks at or stands beside, else to the next one
   function pick(aim) {
     const l = me && !me.down ? st.guests.filter(g => g.st !== 'out') : [], far = g => Math.hypot(CHAIRS[g.chair].x - me.x, CHAIRS[g.chair].z - me.z), beside = l.filter(g => g.st === 'sit' && far(g) < 2.2).sort((a, b) => far(a) - far(b))[0]
