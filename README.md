@@ -1,2 +1,5 @@
-# bad-hair-night
-Bad Hair Night, test version for friends
+# Bad Hair Night
+
+Play: https://khaledhaltam.github.io/bad-hair-night/
+
+Test version for friends. All rights reserved, except three.js (MIT) and the fonts (OFL, texts in `fonts/`).
